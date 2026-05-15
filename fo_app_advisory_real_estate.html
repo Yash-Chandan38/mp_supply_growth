@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FO App — Event Advisory Real Estate</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .page { max-width: 1040px; margin: 0 auto; padding: 36px 28px 52px; }
+
+  /* HEADER */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 22px; padding-bottom: 20px; border-bottom: 2px solid #e2e8f0;
+  }
+  .header h1 { font-size: 21px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; margin-bottom: 5px; }
+  .header .subtitle { font-size: 12.5px; color: #64748b; max-width: 520px; line-height: 1.6; }
+  .header-meta { text-align: right; flex-shrink: 0; margin-left: 20px; }
+  .header-meta .date { font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
+  .trigger-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff7ed; border: 1.5px solid #fed7aa; color: #c2410c;
+    border-radius: 20px; padding: 4px 11px; font-size: 11px; font-weight: 700;
+  }
+
+  /* CONTEXT BOX */
+  .context-box {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-radius: 14px; padding: 18px 22px; margin-bottom: 20px;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .context-icon { font-size: 28px; margin-top: 2px; flex-shrink: 0; }
+  .context-text h3 { font-size: 13px; font-weight: 700; color: #fbbf24; margin-bottom: 4px; }
+  .context-text p { font-size: 12px; color: #94a3b8; line-height: 1.65; }
+
+  /* STAT PILLS */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-pill {
+    background: white; border: 1.5px solid #e2e8f0; border-radius: 10px;
+    padding: 11px 13px; display: flex; align-items: center; gap: 10px;
+  }
+  .stat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .stat-label { font-size: 11.5px; font-weight: 600; color: #374151; line-height: 1.4; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; color: #94a3b8; margin-bottom: 13px; margin-top: 4px;
+  }
+
+  /* RE CARDS */
+  .re-card {
+    background: white; border-radius: 14px; border: 1.5px solid #e2e8f0;
+    margin-bottom: 12px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden;
+  }
+  .re-card.existing { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.06); }
+
+  .screen-panel {
+    background: #0f172a; padding: 13px 15px; display: flex;
+    flex-direction: column; align-items: center; gap: 8px;
+  }
+  .screen-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; text-align: center; }
+  .screen-wrap { position: relative; display: inline-block; }
+  .screen-wrap img { width: 142px; display: block; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.5); }
+  .hl {
+    position: absolute; border-radius: 4px; pointer-events: none;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .re-badge-img {
+    position: absolute; top: -9px; right: -9px; width: 21px; height: 21px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: white; z-index: 10;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  }
+
+  /* INFO PANEL */
+  .info-panel { padding: 14px 17px; display: flex; flex-direction: column; gap: 10px; }
+  .re-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .re-title-group { display: flex; align-items: center; gap: 9px; }
+  .re-num { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 20px; color: white; white-space: nowrap; }
+  .re-title { font-size: 14.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.2px; }
+  .existing-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #d1fae5; color: #065f46; border-radius: 20px;
+    padding: 3px 9px; font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .re-sublocation { font-size: 11px; color: #64748b; font-weight: 500; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .info-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px 11px; }
+  .info-block .lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 4px; }
+  .info-block .val { font-size: 11.5px; color: #374151; line-height: 1.55; }
+  .example-box { background: linear-gradient(135deg,#fffbeb,#fef9ec); border: 1.5px solid #fcd34d; border-radius: 9px; padding: 9px 12px; }
+  .example-box .lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #d97706; margin-bottom: 4px; }
+  .example-box .msg { font-size: 11.5px; color: #78350f; font-style: italic; line-height: 1.55; }
+  .example-box .msg strong { font-style: normal; font-weight: 700; color: #92400e; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; line-height: 1.6; }
+  .t-fuel    { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+  .t-monsoon { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+  .t-festival{ background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; }
+  .t-strike  { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+  .t-weather { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+  .t-toll    { background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; }
+  .t-war     { background:#f8fafc; color:#475569; border:1px solid #cbd5e1; }
+  .t-policy  { background:#fefce8; color:#713f12; border:1px solid #fde68a; }
+  .t-express { background:#f5f3ff; color:#5b21b6; border:1px solid #ddd6fe; }
+
+  /* ── SEVERITY + COMMS GUIDE ── */
+  .comms-guide { background: white; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+  .comms-guide-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 14px; }
+  .severity-legend { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sev-pill {
+    display: flex; align-items: center; gap: 7px;
+    border-radius: 9px; padding: 8px 12px; flex: 1; min-width: 190px;
+  }
+  .sev-pill.red   { background:#fef2f2; border:1.5px solid #fecaca; }
+  .sev-pill.amber { background:#fffbeb; border:1.5px solid #fde68a; }
+  .sev-pill.green { background:#f0fdf4; border:1.5px solid #bbf7d0; }
+  .sev-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .sev-title { font-size: 11px; font-weight: 800; margin-bottom: 1px; }
+  .sev-desc  { font-size: 10.5px; color: #6b7280; line-height: 1.4; }
+  .sev-pill.red   .sev-title { color: #b91c1c; }
+  .sev-pill.amber .sev-title { color: #92400e; }
+  .sev-pill.green .sev-title { color: #15803d; }
+
+  /* matrix table */
+  .matrix-table { width: 100%; border-collapse: collapse; }
+  .matrix-table th {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #64748b; padding: 7px 10px; text-align: left; border-bottom: 1.5px solid #e2e8f0; background: #f8fafc;
+  }
+  .matrix-table td {
+    padding: 8px 10px; font-size: 11.5px; color: #374151;
+    border-bottom: 1px solid #f1f5f9; vertical-align: middle;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table td:first-child { font-weight: 600; }
+  .sev-tag { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+  .sev-red   { background:#fef2f2; color:#b91c1c; }
+  .sev-amber { background:#fffbeb; color:#92400e; }
+  .sev-green { background:#f0fdf4; color:#15803d; }
+
+  .slot-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 19px; border-radius: 4px; font-size: 9.5px; font-weight: 800;
+    color: white; margin: 2px;
+  }
+  .slots-cell { display: flex; flex-wrap: wrap; gap: 2px; }
+
+  /* ── SUMMARY TABLE ── */
+  .summary-table { background: white; border-radius: 12px; border: 1.5px solid #e2e8f0; overflow: hidden; }
+  .summary-table table { width: 100%; border-collapse: collapse; }
+  .summary-table thead th {
+    background: #f8fafc; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #64748b; padding: 9px 13px; text-align: left;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .summary-table tbody td {
+    padding: 9px 13px; font-size: 11.5px; color: #374151;
+    border-bottom: 1px solid #f1f5f9; vertical-align: top;
+  }
+  .summary-table tbody tr:last-child td { border-bottom: none; }
+  .reach { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+  .r-high     { background:#dcfce7; color:#15803d; }
+  .r-med      { background:#fef9c3; color:#854d0e; }
+  .r-targeted { background:#dbeafe; color:#1e40af; }
+  .effort { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+  .e-zero { background:#d1fae5; color:#065f46; }
+  .e-low  { background:#fef3c7; color:#92400e; }
+  .e-med  { background:#fee2e2; color:#991b1b; }
+
+  /* best-for cell styling */
+  .bf-row { display: flex; flex-direction: column; gap: 3px; }
+  .bf-item { display: flex; align-items: flex-start; gap: 5px; font-size: 11px; line-height: 1.45; }
+  .bf-sev { flex-shrink: 0; margin-top: 1px; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 26px; padding-top: 14px; border-top: 1.5px solid #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-note { font-size: 11px; color: #94a3b8; }
+  .footer-brand { font-size: 11px; font-weight: 700; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <h1>📍 Event Advisory Real Estate — FO App</h1>
+      <p class="subtitle">Mapping existing screen spaces that can carry incidental, event-led, or seasonal advisory messages for Fleet Operators — without building new UI. Triggered by today's fuel price hike.</p>
+    </div>
+    <div class="header-meta">
+      <div class="date">May 15, 2026 · Supply Growth PM</div>
+      <div class="trigger-badge">⛽ Trigger: Fuel Price Hike</div>
+    </div>
+  </div>
+
+  <!-- CONTEXT BOX -->
+  <div class="context-box">
+    <div class="context-icon">💡</div>
+    <div class="context-text">
+      <h3>The Opportunity: We already own these spaces — we just don't use them for events yet.</h3>
+      <p>When real-world events hit (fuel hikes, monsoon onset, highway strikes, border tensions, national festivals), FOs make live bidding and trip decisions on the app. Timely advisory in the right moment — "fill your tank now", "carry tarpaulin on this route", "avoid NH-8 tomorrow" — builds trust and reduces trip failures. Six real estate slots across four screens can carry this today with zero to minimal dev effort.</p>
+    </div>
+  </div>
+
+  <!-- STAT PILLS -->
+  <div class="stat-row">
+    <div class="stat-pill"><span class="stat-dot" style="background:#ef4444"></span><span class="stat-label">6 Real Estates<br>Identified</span></div>
+    <div class="stat-pill"><span class="stat-dot" style="background:#10b981"></span><span class="stat-label">2 Already Used<br>for Event Advisory</span></div>
+    <div class="stat-pill"><span class="stat-dot" style="background:#3b82f6"></span><span class="stat-label">4 Repurposable<br>with Zero Dev</span></div>
+    <div class="stat-pill"><span class="stat-dot" style="background:#f59e0b"></span><span class="stat-label">Covers 4 Key<br>Screens</span></div>
+  </div>
+
+  <!-- SECTION TITLE -->
+  <div class="section-title">Real Estate Breakdown — Screen by Screen</div>
+
+  <!-- ── RE-01 ── -->
+  <div class="re-card">
+    <div class="screen-panel">
+      <div class="screen-label">Home Tab — All Loads</div>
+      <div class="screen-wrap">
+        <img src="FO App screens/all_loads_listing_home_tab_mobile_view.png" alt="Home Tab">
+        <div class="re-badge-img" style="background:#ef4444;">1</div>
+        <div class="hl" style="top:7%;left:2%;width:96%;height:21%;border:2.5px solid #ef4444;background:rgba(239,68,68,0.10);"></div>
+      </div>
+    </div>
+    <div class="info-panel">
+      <div class="re-top-row">
+        <div class="re-title-group">
+          <span class="re-num" style="background:#ef4444;">RE-01</span>
+          <span class="re-title">Hero Banner</span>
+        </div>
+        <span class="existing-badge">✅ Active Slot</span>
+      </div>
+      <div class="re-sublocation">Home Tab → Top full-width banner (above Live/Meri Loads tabs) · Seen by every active FO on app open</div>
+      <div class="two-col">
+        <div class="info-block">
+          <div class="lbl">Currently Used For</div>
+          <div class="val">Promotional campaigns — token offers (₹199 token). Festive-themed backgrounds already used (rose decoration visible on screen). High visual real estate.</div>
+        </div>
+        <div class="info-block">
+          <div class="lbl">Advisory Opportunity</div>
+          <div class="val">Highest-reach slot on the app. Every FO sees this before browsing loads. Best for macro-level, action-oriented advisories and celebratory/promotional events.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="lbl">⛽ Fuel Hike Example Message</div>
+        <div class="msg"><strong>"Diesel prices up today."</strong> Fill your tank before pickup to lock in today's rate and protect your trip margin.</div>
+      </div>
+      <div class="tags">
+        <span class="tag t-fuel">⛽ Fuel Hike</span>
+        <span class="tag t-festival">🪔 Festival Offers</span>
+        <span class="tag t-strike">🚫 Highway Strike</span>
+        <span class="tag t-monsoon">🌧 Monsoon Onset</span>
+        <span class="tag t-war">⚠️ National Alert</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RE-02 ── -->
+  <div class="re-card existing">
+    <div class="screen-panel">
+      <div class="screen-label">Trip Details — Pre-Dispatch</div>
+      <div class="screen-wrap">
+        <img src="FO App screens/trip_details_screen_1.png" alt="Trip Details Screen 1">
+        <div class="re-badge-img" style="background:#f59e0b;">2</div>
+        <div class="hl" style="top:33%;left:0%;width:100%;height:9%;border:2.5px solid #f59e0b;background:rgba(245,158,11,0.12);"></div>
+      </div>
+    </div>
+    <div class="info-panel">
+      <div class="re-top-row">
+        <div class="re-title-group">
+          <span class="re-num" style="background:#f59e0b;">RE-02</span>
+          <span class="re-title">Contextual Tip Strip</span>
+        </div>
+        <span class="existing-badge">✅ Pattern Exists</span>
+      </div>
+      <div class="re-sublocation">Trip Details → Yellow/orange strip between map and loading address · Seen when FO is about to dispatch</div>
+      <div class="two-col">
+        <div class="info-block">
+          <div class="lbl">Currently Used For</div>
+          <div class="val">Operational nudges — "पेमेंट पाने के नए नियम देखें" and "गाड़ी लोड करते समय जरूरी बातें." Both variants are already built — just needs content swap.</div>
+        </div>
+        <div class="info-block">
+          <div class="lbl">Advisory Opportunity</div>
+          <div class="val">Fires at the highest-intent pre-trip moment. FO is committed and about to depart — advisory here is most likely to drive real-world action (fuelling up, checking route, cargo prep).</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="lbl">⛽ Fuel Hike Example Message</div>
+        <div class="msg"><strong>"Diesel rates hiked today."</strong> Refuel before entering NH — some highway pumps report queues. Check tank before departure.</div>
+      </div>
+      <div class="tags">
+        <span class="tag t-fuel">⛽ Fuel Hike</span>
+        <span class="tag t-strike">🚫 Convoy / Blockade Alert</span>
+        <span class="tag t-weather">⛈ Route Weather Risk</span>
+        <span class="tag t-toll">🛣 Toll Changes</span>
+        <span class="tag t-monsoon">🌧 Transit Halt Advisory</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RE-03 ── -->
+  <div class="re-card existing">
+    <div class="screen-panel">
+      <div class="screen-label">Trip Details — Loading Bottom Sheet</div>
+      <div class="screen-wrap">
+        <img src="FO App screens/trip_details_damage_prevention_bottom_sheet.png" alt="Bottom Sheet">
+        <div class="re-badge-img" style="background:#10b981;">3</div>
+        <div class="hl" style="top:43%;left:0%;width:100%;height:57%;border:2.5px solid #10b981;background:rgba(16,185,129,0.08);"></div>
+      </div>
+    </div>
+    <div class="info-panel">
+      <div class="re-top-row">
+        <div class="re-title-group">
+          <span class="re-num" style="background:#10b981;">RE-03</span>
+          <span class="re-title">Pre-Loading Bottom Sheet</span>
+        </div>
+        <span class="existing-badge">⭐ Already Event-Led!</span>
+      </div>
+      <div class="re-sublocation">Trip Details → Bottom sheet triggered before loading begins (at OTP/dispatch flow)</div>
+      <div class="two-col">
+        <div class="info-block">
+          <div class="lbl">Currently Used For</div>
+          <div class="val"><strong>Monsoon/damage advisory already live!</strong> "सामान को भीगने से बचाएं" with tarpaulin instruction. This IS event-led seasonal advisory. Template is proven and in production.</div>
+        </div>
+        <div class="info-block">
+          <div class="lbl">Advisory Opportunity</div>
+          <div class="val">Mandatory engagement — FO cannot proceed without interacting with this sheet. Extend the same template for other event types: fuel (tank check), floods, cargo handling during festivals, express delivery guidelines.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="lbl">⛽ Fuel Hike / Monsoon Example</div>
+        <div class="msg"><strong>"सामान को भीगने से बचाएं"</strong> (Monsoon — live) · <strong>"⛽ डीजल रेट बढ़े हैं — फुल टैंक भरकर निकलें"</strong> (Fuel hike variant)</div>
+      </div>
+      <div class="tags">
+        <span class="tag t-monsoon">🌧 Monsoon Damage (live)</span>
+        <span class="tag t-fuel">⛽ Fuel Hike Checklist</span>
+        <span class="tag t-festival">🪔 Festival Cargo Handling</span>
+        <span class="tag t-express">🚀 Express Delivery Guide</span>
+        <span class="tag t-weather">⛈ Extreme Weather</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RE-04 ── -->
+  <div class="re-card">
+    <div class="screen-panel">
+      <div class="screen-label">Load Detail Page — Full View</div>
+      <div class="screen-wrap">
+        <img src="FO App screens/Load_detail_page_screen.png" alt="LDP Full">
+        <div class="re-badge-img" style="background:#8b5cf6;">4</div>
+        <div class="hl" style="top:56%;left:2%;width:96%;height:19%;border:2.5px solid #8b5cf6;background:rgba(139,92,246,0.09);"></div>
+      </div>
+    </div>
+    <div class="info-panel">
+      <div class="re-top-row">
+        <div class="re-title-group">
+          <span class="re-num" style="background:#8b5cf6;">RE-04</span>
+          <span class="re-title">LDP Inline Advisory Zone</span>
+        </div>
+      </div>
+      <div class="re-sublocation">Load Detail Page → Between payment breakdown and social proof row ("1 लाख+ ट्रक मालिकों का भरोसा")</div>
+      <div class="two-col">
+        <div class="info-block">
+          <div class="lbl">Currently Used For</div>
+          <div class="val">Social proof block. A whitespace gap exists between the payment table and bid CTA area — currently underutilised. Low dev effort to insert a contextual advisory card here.</div>
+        </div>
+        <div class="info-block">
+          <div class="lbl">Advisory Opportunity</div>
+          <div class="val">FO is reading payment terms before bidding — highest financial decision point. A route-specific contextual advisory here (fuel cost, toll surcharge, cargo guidelines) directly improves bid accuracy and trip success.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="lbl">⛽ Fuel Hike Example Message</div>
+        <div class="msg"><strong>"⚠️ Diesel hiked today — factor it into your bid."</strong> Sonipat → Chikmagalur is 1,570 KM. Fuel cost has increased by ~₹1,200–1,800 on this route at current rates.</div>
+      </div>
+      <div class="tags">
+        <span class="tag t-fuel">⛽ Route Fuel Cost</span>
+        <span class="tag t-toll">🛣 Toll Surcharge Alert</span>
+        <span class="tag t-strike">🚫 Destination Blockade</span>
+        <span class="tag t-express">🚀 Express Delivery Tips</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RE-05 ── -->
+  <div class="re-card">
+    <div class="screen-panel">
+      <div class="screen-label">Load Detail Page — Bid Bar</div>
+      <div class="screen-wrap">
+        <img src="FO App screens/Load_detail_page_screen_mobile_view.png" alt="LDP Bid Bar">
+        <div class="re-badge-img" style="background:#0ea5e9;">5</div>
+        <div class="hl" style="top:65%;left:2%;width:96%;height:22%;border:2.5px solid #0ea5e9;background:rgba(14,165,233,0.09);"></div>
+      </div>
+    </div>
+    <div class="info-panel">
+      <div class="re-top-row">
+        <div class="re-title-group">
+          <span class="re-num" style="background:#0ea5e9;">RE-05</span>
+          <span class="re-title">Bid Bar Sub-Text</span>
+        </div>
+        <span class="existing-badge">✅ Pattern Exists</span>
+      </div>
+      <div class="re-sublocation">Load Detail Page → Sticky bottom bar → Dynamic sub-text line below bid fare amount</div>
+      <div class="two-col">
+        <div class="info-block">
+          <div class="lbl">Currently Used For</div>
+          <div class="val">Bid probability nudge: "लोड मिलने की संभावना 20% है, माड़ा कम करें" — dynamic, data-driven text already in production. The slot is designed for real-time contextual text.</div>
+        </div>
+        <div class="info-block">
+          <div class="lbl">Advisory Opportunity</div>
+          <div class="val">One-liner directly beside the bid amount FO is about to confirm. Best for sharp, financial-impact advisories during economic events — connects the macro event to the exact rupee decision moment.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="lbl">⛽ Fuel Hike Example Message</div>
+        <div class="msg"><strong>"⛽ Diesel up ₹2/L today"</strong> — add ₹800–1,200 to your bid on long hauls to protect margin.</div>
+      </div>
+      <div class="tags">
+        <span class="tag t-fuel">⛽ Fuel / Diesel Hike</span>
+        <span class="tag t-toll">🛣 Toll Surcharge</span>
+        <span class="tag t-festival">🪔 Festival Demand Surge</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RE-06 ── -->
+  <div class="re-card">
+    <div class="screen-panel">
+      <div class="screen-label">Profile Tab — Account Screen</div>
+      <div class="screen-wrap">
+        <img src="FO App screens/profile_tab_mobile_view.png" alt="Profile Tab">
+        <div class="re-badge-img" style="background:#64748b;">6</div>
+        <!-- Highlight: space between score CTA button and settings list -->
+        <div class="hl" style="top:46%;left:2%;width:96%;height:14%;border:2.5px solid #64748b;background:rgba(100,116,139,0.10);"></div>
+      </div>
+    </div>
+    <div class="info-panel">
+      <div class="re-top-row">
+        <div class="re-title-group">
+          <span class="re-num" style="background:#64748b;">RE-06</span>
+          <span class="re-title">Profile Tab Announcement Card</span>
+        </div>
+      </div>
+      <div class="re-sublocation">Profile / Account Tab → Below service score card, above settings list (भाषा बदलें, लोड पॉलिसी etc.)</div>
+      <div class="two-col">
+        <div class="info-block">
+          <div class="lbl">Currently Used For</div>
+          <div class="val">The space between the "अपने स्कोर को समझे" CTA and the settings list is unused. The profile tab also houses Load Policy, Bank Account, MSME — FOs visit to manage their business setup.</div>
+        </div>
+        <div class="info-block">
+          <div class="lbl">Advisory Opportunity</div>
+          <div class="val">FOs in this tab are in a browse/planning mindset — not in a live transaction. Ideal for non-urgent, persistent announcements: festival bonus programs, scheme enrolments, policy updates, and general platform guidelines they need to read at leisure.</div>
+        </div>
+      </div>
+      <div class="example-box">
+        <div class="lbl">🪔 Festival Offer Example Message</div>
+        <div class="msg"><strong>"🎉 Diwali Bonanza is live!"</strong> Complete 5 trips in October and earn ₹2,000 bonus. Tap to enrol and track your progress.</div>
+      </div>
+      <div class="tags">
+        <span class="tag t-festival">🪔 Festival Bonus Programs</span>
+        <span class="tag t-policy">📋 Policy / Scheme Updates</span>
+        <span class="tag t-express">🚀 New Feature Announce</span>
+        <span class="tag t-monsoon">📣 Platform Announcements</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── QUICK REFERENCE TABLE ── -->
+  <div style="margin-top: 22px;">
+    <div class="section-title">Quick Reference — All Real Estates</div>
+    <div class="summary-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Slot</th>
+            <th>Screen</th>
+            <th>Trigger Moment</th>
+            <th>Reach</th>
+            <th>Dev Effort</th>
+            <th style="width:30%">Best For — by Severity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RE-01</strong> Hero Banner</td>
+            <td>Home Tab</td>
+            <td>App open / load browse</td>
+            <td><span class="reach r-high">All Active FOs</span></td>
+            <td><span class="effort e-zero">Zero — CMS</span></td>
+            <td>
+              <div class="bf-row">
+                <div class="bf-item"><span class="bf-sev">🔴</span> Fuel hike, highway strike, war/emergency — widest reach, broadcast first</div>
+                <div class="bf-item"><span class="bf-sev">🟡</span> Festival offers (Holi/Diwali/Eid), monsoon onset — festive creative works well here</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>RE-02</strong> Tip Strip</td>
+            <td>Trip Details</td>
+            <td>Pre-departure check</td>
+            <td><span class="reach r-targeted">FOs with active trips</span></td>
+            <td><span class="effort e-zero">Zero — content swap</span></td>
+            <td>
+              <div class="bf-row">
+                <div class="bf-item"><span class="bf-sev">🔴</span> Convoy blockades, route strikes, extreme weather — FO is committed to trip, highest chance of real-world action</div>
+                <div class="bf-item"><span class="bf-sev">🟡</span> Transit halts, on-road advisory, fuel check pre-departure, toll changes</div>
+                <div class="bf-item"><span class="bf-sev">🟢</span> Time-bound policy reminders needing immediate attention</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>RE-03</strong> Bottom Sheet</td>
+            <td>Trip Details</td>
+            <td>At loading start (OTP)</td>
+            <td><span class="reach r-targeted">FOs dispatching now</span></td>
+            <td><span class="effort e-zero">Zero — template exists</span></td>
+            <td>
+              <div class="bf-row">
+                <div class="bf-item"><span class="bf-sev">🟡</span> Monsoon damage prevention (already live!), extreme weather cargo prep — mandatory engagement, FO must interact to proceed</div>
+                <div class="bf-item"><span class="bf-sev">🟡</span> Festival cargo handling (fragile goods, Diwali/Eid packaging instructions)</div>
+                <div class="bf-item"><span class="bf-sev">🟢</span> Express delivery checklist, general loading guidelines — at loading time for max relevance</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>RE-04</strong> LDP Inline</td>
+            <td>Load Detail Page</td>
+            <td>Pre-bid evaluation</td>
+            <td><span class="reach r-med">FOs actively bidding</span></td>
+            <td><span class="effort e-low">Low — new component</span></td>
+            <td>
+              <div class="bf-row">
+                <div class="bf-item"><span class="bf-sev">🔴</span> Route-specific fuel cost impact, toll surcharge — FO is reading payment details, directly improves bid accuracy</div>
+                <div class="bf-item"><span class="bf-sev">🟢</span> Express delivery eligibility, cargo-type tips — shown inline on relevant load types</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>RE-05</strong> Bid Sub-Text</td>
+            <td>Load Detail Page</td>
+            <td>Final bid confirmation</td>
+            <td><span class="reach r-med">FOs at bid moment</span></td>
+            <td><span class="effort e-low">Low — extend existing</span></td>
+            <td>
+              <div class="bf-row">
+                <div class="bf-item"><span class="bf-sev">🔴</span> Fuel/diesel hike, toll surcharge — connects macro event to exact rupee being confirmed, highest financial intent moment</div>
+                <div class="bf-item"><span class="bf-sev">🟡</span> Festival demand surge — nudge to bid higher when shipper demand is up</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>RE-06</strong> Profile Card</td>
+            <td>Profile / Account Tab</td>
+            <td>Account management / browse</td>
+            <td><span class="reach r-high">All registered FOs</span></td>
+            <td><span class="effort e-low">Low — new card slot</span></td>
+            <td>
+              <div class="bf-row">
+                <div class="bf-item"><span class="bf-sev">🟡</span> Festival bonus programs (Holi/Diwali/Eid bonanza), scheme enrolment — FOs revisit profile to track progress, persistent visibility</div>
+                <div class="bf-item"><span class="bf-sev">🟢</span> Policy updates, MSME/banking schemes, general announcements — browse mindset, no time pressure</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-note">RE-02, RE-03, RE-05 use patterns already in production — zero new UI needed. RE-06 requires a new card slot; RE-04 requires a new inline component.</div>
+    <div class="footer-brand">WheelsEye · Supply Growth</div>
+  </div>
+
+</div>
+</body>
+</html>
